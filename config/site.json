@@ -4,8 +4,8 @@
   "tagline": "Every official warning, and what the publisher says happened next: federal inspector-general recommendations, one page each, with the publisher's own status and a dated history.",
   "repo": "theguysaccount/america-v2-civic-evidence-network",
   "default_url": "https://theguysaccount.github.io/america-v2-civic-evidence-network",
-  "indexable": "auto",
-  "indexable_why": "auto = staged (noindex everywhere) at a github.io address, live at the site's own address. The repository variable SITE_INDEXABLE=true|false decides by hand instead.",
+  "indexable": false,
+  "indexable_why": "false = staged: noindex on every page, robots.txt disallows everything, no sitemap, no IndexNow. The repository variable SITE_INDEXABLE=true makes the site indexable; the pages listed under duplicates_of_original stay noindex even then.",
   "original_name": "America V2",
   "original_url": "https://www.americav2.org/spokes/audit-line",
   "duplicates_of_original": {

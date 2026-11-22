@@ -5,10 +5,11 @@
    new, small pipeline in Python's standard library that keeps the original's contract and look.
 2. **Beside the original, never in its place.** The first build was staged (`noindex`, no sitemap, no IndexNow)
    because `americav2.org` is live. Jack's standing rule of 2026-11-22 is "never replace, only build on top", so
-   there is no cutover: the site went live that day at `data.americav2.org`. It is staged at a github.io address and
-   live at its own, and the pages the original already serves (home, search, evidence rules, about) stay `noindex`
-   and out of the sitemap either way. Each of those points to the original. The site's address is read from the
-   Pages settings on every run, so one setting moves it (OPERATIONS.md).
+   there is no cutover: the site went live that day at `data.americav2.org`, with `SITE_INDEXABLE=true`. The pages
+   the original already serves (home, search, evidence rules, about) stay `noindex` and out of the sitemap even so,
+   and each points to the original. Everything else carries records the original does not publish. The site's
+   address is read from the Pages settings on every run, so one setting moves it, and indexing is a separate switch
+   (OPERATIONS.md).
 3. **Only publishers that accept an honest automated reader.** The job sends a User-Agent that names this
    repository, reads robots.txt first, and treats 401/403/406/429 or a bot-check page as a refusal. It never disguises
    itself and never uses a browser to get past a refusal. That rules out GAO, State OIG and Oversight.gov today.

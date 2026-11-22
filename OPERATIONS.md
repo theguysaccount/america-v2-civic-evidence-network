@@ -62,8 +62,8 @@ Current state, checked 2026-11-22:
 - `americav2.org` uses SiteGround nameservers (`ns1/ns2.siteground.net`). Its zone has
   `CNAME  data  →  theguysaccount.github.io.`
 - This repository's Pages custom domain is `data.americav2.org`. The certificate is approved and HTTPS is enforced.
-- The repository variables `SITE_URL=https://data.americav2.org` and `SITE_INDEXABLE=true` are set. Both are now
-  optional (see below) and neither is wrong.
+- The repository variables `SITE_URL=https://data.americav2.org` and `SITE_INDEXABLE=true` are set. `SITE_URL` is now
+  optional (see below) and not wrong. `SITE_INDEXABLE=true` is what makes the site indexable.
 
 **One setting moves the site: the Pages custom domain.** Every workflow run asks GitHub which address the site is
 served at (`.github/scripts/site-url.sh`) and builds each link, canonical, feed, embed snippet, robots.txt and the
@@ -93,14 +93,14 @@ To move the site to another name, say `<name>.americav2.org`:
 
 To go back to the github.io address: clear the custom domain with
 `gh api -X PUT repos/theguysaccount/america-v2-civic-evidence-network/pages --input - <<< '{"cname":null}'`, delete the `SITE_URL` and `SITE_INDEXABLE`
-variables, run step 5, then remove the DNS record. At a github.io address the site is staged again.
+variables, run step 5, then remove the DNS record. Without `SITE_INDEXABLE` the copy is staged again.
 
 ## What search engines may index
 
-- **Staged at a github.io address, live at its own.** Staged means every page is `noindex`, robots.txt disallows
-  everything, there is no sitemap and IndexNow is skipped. `"indexable": "auto"` in `config/site.json` is that rule.
-  The variable `SITE_INDEXABLE` decides by hand instead: `false` takes a live site out of search, `true` makes a
-  github.io address indexable.
+- **One switch: the repository variable `SITE_INDEXABLE`.** It is `true` today, so the site is indexable. Without it
+  the copy is staged: every page `noindex`, robots.txt disallowing everything, no sitemap, IndexNow skipped
+  (`"indexable": false` in `config/site.json` is that default). Moving the site's address does not touch this.
+  To take the site out of search: `gh variable delete SITE_INDEXABLE -R theguysaccount/america-v2-civic-evidence-network`, then run step 5 above.
 - **Pages the original already serves stay `noindex` when the site is live.** They also stay out of the sitemap and
   are never sent to IndexNow, and each shows a line that points to the original. They are listed in
   `config/site.json` under `duplicates_of_original`, each with the original's page. Today: the home page, search,
@@ -109,8 +109,8 @@ variables, run step 5, then remove the DNS record. At a github.io address the si
   recommendations for five other offices on 2026-11-22).
 - **When the original starts serving something this site indexes**, such as its own page per HHS OIG recommendation,
   add that path to `duplicates_of_original` and push. A key ending in `*` covers every path under it. The guard
-  refuses a live build in which a listed duplicate is indexable or in the sitemap, or an indexable page is missing
-  from the sitemap.
+  refuses an indexable build in which a listed duplicate is indexable or in the sitemap, or an indexable page is
+  missing from the sitemap.
 
 ## Keys Jack can turn later
 
