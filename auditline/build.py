@@ -3,8 +3,9 @@
   python3 -m auditline.build [--site _site]
 
 Environment (all optional):
-  SITE_URL          public base URL: the one setting to change at cutover
-  SITE_INDEXABLE    "true" to allow indexing (the staged copy is noindex by default)
+  SITE_URL          public base URL, the one setting that moves the site. At a github.io address the
+                    site is staged (noindex everywhere); at its own address it is live
+  SITE_INDEXABLE    "true" or "false" to decide that by hand instead
   GOATCOUNTER_URL   privacy-friendly page counts
   WATCHLIST_URL     link for the one marked "private watchlists" slot
 """
@@ -20,7 +21,7 @@ from html import escape as E
 from urllib.parse import urlsplit
 
 from . import refresh, sources
-from .common import ROOT, clip, human_date, indexable, iso, load_config, now_utc, parse_iso, read_json, short_date, site_url, slugify
+from .common import ROOT, clip, duplicate_of, human_date, indexable, iso, load_config, now_utc, parse_iso, read_json, short_date, site_url, slugify
 
 OPEN_NOTE = ("“Open” and “closed” are the publisher's words. AuditLine repeats them with the date it read them. "
              "It does not check whether a recommendation was carried out, and a closed recommendation is not proof that a problem was fixed.")
@@ -73,11 +74,17 @@ class Site:
     def page(self, path, title, description, body, *, crumbs=None, jsonld=None, nav="", listed=True, og=None, lastmod=None, extra_head=""):
         canonical = self.url + path
         full = title if self.name in title else f"{title} | {self.name}"
-        mirror = self.indexable and listed and path in self.cfg.get("noindex_after_cutover", [])
-        if mirror:  # the original already serves this page: keep it out of search, let crawlers follow its links
+        original = duplicate_of(self.cfg, path) if listed else ""
+        mirror = bool(original)
+        if mirror and self.indexable:  # the original already serves this page: keep it out of search, let crawlers follow its links
             robots = '<meta name="robots" content="noindex, follow">\n'
         else:
             robots = "" if (self.indexable and listed) else '<meta name="robots" content="noindex, nofollow">\n'
+        origin = ""
+        if mirror:
+            shown = original.split("://", 1)[-1].rstrip("/")
+            origin = (f'<p class="origin">{E(self.cfg["original_name"])} has its own version of this page: '
+                      f'<a href="{E(original)}" rel="noopener">{E(shown)}</a>. This static edition adds to the original and does not replace it.</p>')
         ld = ""
         for block in jsonld or []:
             safe = json.dumps(block, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
@@ -135,6 +142,7 @@ class Site:
 <main id="main"><div class="wrap">
 {crumb_html}
 {body}
+{origin}
 </div></main>
 <footer class="site"><div class="wrap"><div class="cols">
 <div><strong>AuditLine</strong><p>Every official warning, and what the publisher says happened next. Publisher status is labelled.

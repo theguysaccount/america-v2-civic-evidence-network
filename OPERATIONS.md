@@ -2,8 +2,9 @@
 
 Everything runs on GitHub Actions in `theguysaccount/america-v2-civic-evidence-network`. No human has a job here.
 
-- Staged copy: https://theguysaccount.github.io/america-v2-civic-evidence-network/ (noindex).
-- Live original: https://www.americav2.org/spokes/audit-line (a server app behind a Vercel proxy). Not touched.
+- Live: https://data.americav2.org/ (since 2026-11-22). It sits beside the original and never replaces it.
+- The original: https://www.americav2.org/spokes/audit-line (a server app behind a Vercel proxy). Not touched.
+- The old staging address, https://theguysaccount.github.io/america-v2-civic-evidence-network/, redirects to the live one.
 
 ## Automated jobs
 
@@ -52,36 +53,68 @@ their schedules were last pushed. Both passed.
   an official export and answer the job's honest request.
 - **Limits:** `config/site.json` (`min_quality`, `max_shrink`, `stale_after_days`, `min_hours_between_reads`).
 
-## Cutover: taking this out of staging (Jack decides)
+## Where the site lives, and how to move it
 
-Current state, checked 2026-11-10: `americav2.org` uses SiteGround nameservers (`ns1/ns2.siteground.net`). The apex
-has `A 216.150.1.1` and `www` is a CNAME to `e11917d7863062a4.vercel-dns-016.com.` (the Vercel proxy in front of the
-server app). `auditline.americav2.org` does not exist. The original AuditLine is a path on the server app
-(`/spokes/audit-line`), so this static site cannot replace it by DNS alone; it goes beside it on a subdomain.
+**Standing rule: never replace, only build on top.** This site goes beside the original on a name of its own. Nothing
+here points the original's hostnames at this site or redirects the original's pages to it, and no step below asks for that.
 
-1. **DNS** (SiteGround → Site Tools → Domain → DNS Zone Editor, zone `americav2.org`): add
-   `CNAME  auditline  →  theguysaccount.github.io.`
-   Change nothing else.
-2. **GitHub Pages:** repository Settings → Pages → Custom domain → `auditline.americav2.org` → Save. Wait for the
-   certificate, then tick "Enforce HTTPS".
-   CLI: `gh api -X PUT repos/theguysaccount/america-v2-civic-evidence-network/pages -f cname=auditline.americav2.org`
-3. **The base-URL setting:**
-   `gh variable set SITE_URL --body "https://auditline.americav2.org" -R theguysaccount/america-v2-civic-evidence-network`
-4. **The indexing setting:**
-   `gh variable set SITE_INDEXABLE --body true -R theguysaccount/america-v2-civic-evidence-network`
-5. Actions → Refresh and deploy → Run workflow (refresh unticked). Canonical links, sitemap, robots.txt, feeds, embed
-   snippets and IndexNow all follow the two settings. The weekly self-test checks the live state matches.
-6. **Optional, in the original's own repositories (not this one):** redirect `/spokes/audit-line` on the server app to
-   `https://auditline.americav2.org/`, so the two do not compete in search.
-7. **Roll back:** delete the `auditline` CNAME, clear the Pages custom domain, delete the two variables, run the workflow.
+Current state, checked 2026-11-22:
+- `americav2.org` uses SiteGround nameservers (`ns1/ns2.siteground.net`). Its zone has
+  `CNAME  data  →  theguysaccount.github.io.`
+- This repository's Pages custom domain is `data.americav2.org`. The certificate is approved and HTTPS is enforced.
+- The repository variables `SITE_URL=https://data.americav2.org` and `SITE_INDEXABLE=true` are set. Both are now
+  optional (see below) and neither is wrong.
 
-To replace all of `americav2.org` instead (this takes the other eleven surfaces offline, so it is not recommended):
-apex `A` records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, `www` CNAME to
-`theguysaccount.github.io.`, Pages custom domain `www.americav2.org`, and `SITE_URL=https://www.americav2.org`.
+**One setting moves the site: the Pages custom domain.** Every workflow run asks GitHub which address the site is
+served at (`.github/scripts/site-url.sh`) and builds each link, canonical, feed, embed snippet, robots.txt and the
+sitemap for it. The repository variable `SITE_URL` is used instead when it is set, so it must never disagree with the
+Pages setting: delete it, or change both in one sitting.
+
+To move the site to another name, say `<name>.americav2.org`:
+
+1. **DNS**, in the original domain's zone (SiteGround → Site Tools → Domain → DNS Zone Editor, zone `americav2.org`): add
+   `CNAME  <name>  →  theguysaccount.github.io.`
+   Change nothing else. This Mac's resolver caches, so check from outside it:
+   `curl -s "https://dns.google/resolve?name=<name>.americav2.org&type=CNAME"`
+2. **Pages custom domain:**
+   `gh api -X PUT repos/theguysaccount/america-v2-civic-evidence-network/pages -f cname=<name>.americav2.org`
+3. **Wait for the certificate, then enforce HTTPS.** Repeat the first command until it prints `approved`:
+   `gh api repos/theguysaccount/america-v2-civic-evidence-network/pages --jq .https_certificate.state`
+   `gh api -X PUT repos/theguysaccount/america-v2-civic-evidence-network/pages -F https_enforced=true`
+4. **Remove the override**, so the address comes from the Pages setting:
+   `gh variable delete SITE_URL -R theguysaccount/america-v2-civic-evidence-network`
+5. **Rebuild for the new address:**
+   `gh workflow run "Refresh and deploy" -R theguysaccount/america-v2-civic-evidence-network -f refresh=false`
+   From step 2 until this run finishes, the new name serves the old build, whose stylesheet and links still point
+   at the old address. Do steps 2 to 5 in one sitting.
+6. **Check:**
+   `gh workflow run "Weekly self-test" -R theguysaccount/america-v2-civic-evidence-network`
+   It fails if the live pages, robots.txt or sitemap are not what this repository is configured for.
+
+To go back to the github.io address: clear the custom domain with
+`gh api -X PUT repos/theguysaccount/america-v2-civic-evidence-network/pages --input - <<< '{"cname":null}'`, delete the `SITE_URL` and `SITE_INDEXABLE`
+variables, run step 5, then remove the DNS record. At a github.io address the site is staged again.
+
+## What search engines may index
+
+- **Staged at a github.io address, live at its own.** Staged means every page is `noindex`, robots.txt disallows
+  everything, there is no sitemap and IndexNow is skipped. `"indexable": "auto"` in `config/site.json` is that rule.
+  The variable `SITE_INDEXABLE` decides by hand instead: `false` takes a live site out of search, `true` makes a
+  github.io address indexable.
+- **Pages the original already serves stay `noindex` when the site is live.** They also stay out of the sitemap and
+  are never sent to IndexNow, and each shows a line that points to the original. They are listed in
+  `config/site.json` under `duplicates_of_original`, each with the original's page. Today: the home page, search,
+  evidence rules and about, because the original has its own landing page with search and its own standards page.
+  Every other page carries HHS OIG and DOT OIG records the original does not publish (it showed 19 Oversight.gov
+  recommendations for five other offices on 2026-11-22).
+- **When the original starts serving something this site indexes**, such as its own page per HHS OIG recommendation,
+  add that path to `duplicates_of_original` and push. A key ending in `*` covers every path under it. The guard
+  refuses a live build in which a listed duplicate is indexable or in the sitemap, or an indexable page is missing
+  from the sitemap.
 
 ## Keys Jack can turn later
 
-1. **Custom domain / cutover.** Above. Other owned names that fit a later section: `stateauditor.org` (state audit
+1. **Another name for the site.** Above. Other owned names that fit a later section: `stateauditor.org` (state audit
    findings; must not look like an official office), `proofofstate.org`.
 2. **GAO, State OIG and Oversight.gov.** Needs a human because all three refuse automated readers (GAO and State OIG
    answer 403, Oversight.gov 406, checked weekly and shown on the Coverage page), and this project does not disguise
@@ -101,7 +134,8 @@ apex `A` records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.1
 5. **More publishers.** A scheduled Claude routine could look, monthly, for another inspector general that offers an
    official export and answers an honest request, and open a pull request with the `COVERED` entry, parser and
    fixtures. Nothing here depends on it.
-6. **Search Console** after cutover: verify `americav2.org` with a DNS TXT record and submit `/sitemap.xml`.
+6. **Search Console:** verify `data.americav2.org` (or the whole domain, with a DNS TXT record) and submit
+   `https://data.americav2.org/sitemap.xml`. Needs a Google account, so it is a human step.
 
 ## Costs
 $0. Public repository, GitHub-hosted runners (a few minutes a week), GitHub Pages, no keys.

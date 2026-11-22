@@ -1,15 +1,16 @@
-# STATE (2026-11-10)
+# STATE (2026-11-22)
 
-**Staged copy:** https://theguysaccount.github.io/america-v2-civic-evidence-network/ (noindex; the original at
-americav2.org is live and unchanged).
+**Live:** https://data.americav2.org/ since 2026-11-22, beside the original at americav2.org, which is unchanged.
+The home page, search, evidence rules and about stay out of search because the original serves its own; every
+other page is indexable. The github.io address redirects here.
 
 ## Works
-- 8,091 inspector-general recommendations mirrored from two official exports: HHS OIG (4,658) and DOT OIG (3,433).
+- 8,113 inspector-general recommendations mirrored from two official exports: HHS OIG (4,677) and DOT OIG (3,436).
 - One page per recommendation: the publisher's exact status, the date its file was read, the text, dates, response,
   dollar labels, a dated history, sibling recommendations and a one-click link to the report in the publisher's tracker.
 - One page per responsible office (32), per publisher, an open-by-agency table, search, a changes page, CSV/JSON
   mirror, Atom feeds (site and per office), an embeddable open count per office.
-- Twice-weekly read with change detection, source-link check, weekly self-test, keep-alive. 50 tests.
+- Twice-weekly read with change detection, source-link check, weekly self-test, keep-alive. 53 tests.
   Both scheduled workflows have passed on GitHub's own schedule trigger (first on 2026-11-10), not only by hand.
 
 ## What the original has that this copy does not
@@ -26,4 +27,4 @@ americav2.org is live and unchanged).
 - 47 files exist only as iCloud " 2" duplicates, so the tree does not build. Nothing here depends on it.
 
 ## Not done
-- No GAO coverage (needs a human: OPERATIONS.md, key 2). No analytics. No custom domain. Paid watchlists slot is off.
+- No GAO coverage (needs a human: OPERATIONS.md, key 2). No analytics. Paid watchlists slot is off.

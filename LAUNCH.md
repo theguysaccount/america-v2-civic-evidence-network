@@ -1,17 +1,19 @@
 # LAUNCH
 
-This build is **staged**. It is public at its GitHub Pages address so it can be reviewed, but it tells search engines
-to stay away, because americav2.org is live. Nothing has been posted, sent or submitted anywhere.
+This site is **live** at https://data.americav2.org/ since 2026-11-22, beside the original at americav2.org, which is
+unchanged. Nothing has been posted, sent or submitted anywhere by hand.
 
 ## What is live
-- https://theguysaccount.github.io/america-v2-civic-evidence-network/ (noindex, robots.txt disallows crawling, no sitemap).
-- The IndexNow key file is published but nothing is submitted while the site is staged.
+- https://data.americav2.org/ with a sitemap, an open robots.txt and IndexNow pings after each change.
+- The home page, search, evidence rules and about are `noindex`: the original serves its own, and each of these
+  points to it. Recommendation, office, publisher, open-list, change, coverage and data pages are indexable.
+- https://theguysaccount.github.io/america-v2-civic-evidence-network/ redirects to the live address.
 
-## Going live (Jack's decision)
-The exact DNS record and the two settings are in OPERATIONS.md under "Cutover". In short: add
-`auditline.americav2.org` as a CNAME to GitHub Pages, set `SITE_URL`, and set `SITE_INDEXABLE=true`.
+## How it went live
+A DNS record for `data.americav2.org` and the Pages custom domain. The steps, and how to move or pull the site, are
+in OPERATIONS.md under "Where the site lives".
 
-## Once indexed: the search surfaces
+## The search surfaces
 | Query pattern | Page |
 |---|---|
 | "[agency] open inspector general recommendations", "[agency] OIG recommendations" | `/agency/<publisher>/<office>/` |

@@ -1,7 +1,7 @@
 # AuditLine (static edition)
 
-**Staged copy:** https://theguysaccount.github.io/america-v2-civic-evidence-network/ (not indexed).
-**Live original:** https://www.americav2.org/spokes/audit-line (unchanged; the cutover is a separate decision, see [OPERATIONS.md](OPERATIONS.md)).
+**Live:** https://data.americav2.org/ (beside the original; it adds to it and never replaces it).
+**The original:** https://www.americav2.org/spokes/audit-line (unchanged). How the address and the indexing are set: [OPERATIONS.md](OPERATIONS.md).
 
 Every official warning, and what the publisher says happened next. One page per recommendation a federal inspector
 general has made to an agency: the exact wording, the responsible office, the publisher's own status with the date it
@@ -34,7 +34,7 @@ No server, no API keys, no dependencies: Python's standard library reads officia
 | `auditline/refresh.py` | Reads each publisher on its own, diffs into `data/events/`, checks source links, `data/status.json` |
 | `auditline/build.py`, `og.py` | The static site, search index, CSV/JSON mirror, feeds, embeds, share cards |
 | `auditline/guard.py`, `e2e.py`, `selftest.py` | Pre-deploy checks, browser check of search, live check |
-| `config/site.json` | Base URL default, staged/indexable flag, quality gates and limits |
+| `config/site.json` | Base URL default for local builds, the indexing rule, the pages the original already serves, quality gates and limits |
 | `data/recs/` | One file per publisher, one record per line. Committed by the refresh job |
 | `data/events/` | Append-only change history per publisher (created at the first observed change) |
 

@@ -3,8 +3,12 @@
 1. **A static rebuild, not a port.** The original is a server app (vinext on Cloudflare Workers with D1) whose local
    tree does not build. The machine-driven brief asks for AuditLine only, on GitHub Pages, with no server. So this is a
    new, small pipeline in Python's standard library that keeps the original's contract and look.
-2. **Staged, not launched.** `americav2.org` is live, so this copy is `noindex`, has no sitemap and skips IndexNow.
-   Two settings switch it over (OPERATIONS.md). Jack decides.
+2. **Beside the original, never in its place.** The first build was staged (`noindex`, no sitemap, no IndexNow)
+   because `americav2.org` is live. Jack's standing rule of 2026-11-22 is "never replace, only build on top", so
+   there is no cutover: the site went live that day at `data.americav2.org`. It is staged at a github.io address and
+   live at its own, and the pages the original already serves (home, search, evidence rules, about) stay `noindex`
+   and out of the sitemap either way. Each of those points to the original. The site's address is read from the
+   Pages settings on every run, so one setting moves it (OPERATIONS.md).
 3. **Only publishers that accept an honest automated reader.** The job sends a User-Agent that names this
    repository, reads robots.txt first, and treats 401/403/406/429 or a bot-check page as a refusal. It never disguises
    itself and never uses a browser to get past a refusal. That rules out GAO, State OIG and Oversight.gov today.
@@ -31,5 +35,4 @@
 14. **Embeds are always `noindex`,** staged or not: they duplicate the office page they link to.
 
 ## Questions for Jack (nothing is blocked on them)
-- Should AuditLine live at `auditline.americav2.org`, replace `americav2.org/spokes/audit-line`, or stay staged?
 - Is someone willing to ask GAO for a sanctioned data feed, or to download its export by hand? (OPERATIONS.md, key 2)

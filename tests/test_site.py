@@ -164,7 +164,7 @@ class Built(fixtures.TempData, unittest.TestCase):
         self.assertIn('<meta name="robots" content="noindex, nofollow">', embed)
         self.assertIn("/agency/hhs-oig/example-health-agency/", embed)
 
-    def test_embeds_stay_out_of_search_engines_after_cutover(self):
+    def test_embeds_stay_out_of_search_engines_when_the_site_is_live(self):
         self.build(SITE_URL="https://auditline.example.org", SITE_INDEXABLE="true")
         embed = page(self.site, "embed/hhs-oig/example-health-agency/index.html")
         self.assertIn('<meta name="robots" content="noindex, nofollow">', embed)
@@ -195,30 +195,77 @@ class Built(fixtures.TempData, unittest.TestCase):
                 if fn.endswith(".html"):
                     self.assertIn('<meta name="robots" content="noindex, nofollow">', page(dirpath, fn), fn)
 
-    def test_cutover_is_two_settings(self):
-        out = self.build(SITE_URL="https://auditline.example.org", SITE_INDEXABLE="true")
+    def test_its_own_address_takes_the_site_live_and_pages_the_original_serves_stay_out_of_search(self):
+        os.environ["SITE_URL"] = "https://data.example.org"         # the one setting; SITE_INDEXABLE is not set
+        try:
+            out = build.build(self.site, now=fixtures.when(2))
+            errors, _ = guard.check(self.site)
+        finally:
+            os.environ.pop("SITE_URL", None)
         self.assertTrue(out["indexable"])
+        self.assertEqual([e for e in errors if "og/" not in e and "minimum" not in e], [], "the guard's own live-site rules hold")
         home = page(self.site, "index.html")
-        self.assertIn('<meta name="robots" content="noindex, follow">', home, "the home page mirrors the original")
-        self.assertIn('<link rel="canonical" href="https://auditline.example.org/">', home)
-        for mirror in ("search/index.html", "method/index.html", "about/index.html"):
-            self.assertIn('<meta name="robots" content="noindex, follow">', page(self.site, mirror), mirror)
+        self.assertIn('<meta name="robots" content="noindex, follow">', home, "the original already serves a landing page")
+        self.assertIn('<link rel="canonical" href="https://data.example.org/">', home)
+        for mirror in ("index.html", "search/index.html", "method/index.html", "about/index.html"):
+            html = page(self.site, mirror)
+            self.assertIn('<meta name="robots" content="noindex, follow">', html, mirror)
+            self.assertIn('<p class="origin">America V2 has its own version of this page: <a href="https://www.americav2.org/', html, mirror)
         for new in ("open/index.html", "changes/index.html", "coverage/index.html", "data/index.html",
                     f"rec/{self.records()[0]['id']}/index.html", "publisher/hhs-oig/index.html"):
             self.assertNotIn("noindex", page(self.site, new), new)
+            self.assertNotIn('class="origin"', page(self.site, new), new)
         self.assertIn('href="/static/style.css"', home)
         self.assertNotIn("github.io", home)
         sitemap = page(self.site, "sitemap.xml")
         recs = self.records()
         for r in recs:
-            self.assertIn(f"<loc>https://auditline.example.org/rec/{r['id']}/</loc>", sitemap)
+            self.assertIn(f"<loc>https://data.example.org/rec/{r['id']}/</loc>", sitemap)
         self.assertNotIn("404", sitemap)
         for mirror in ("/", "/search/", "/method/", "/about/"):
-            self.assertNotIn(f"<loc>https://auditline.example.org{mirror}</loc>", sitemap)
-        self.assertIn("<loc>https://auditline.example.org/open/</loc>", sitemap)
-        self.assertIn("Sitemap: https://auditline.example.org/sitemap.xml", page(self.site, "robots.txt"))
+            self.assertNotIn(f"<loc>https://data.example.org{mirror}</loc>", sitemap)
+        self.assertIn("<loc>https://data.example.org/open/</loc>", sitemap)
+        self.assertIn("Sitemap: https://data.example.org/sitemap.xml", page(self.site, "robots.txt"))
+        self.assertNotIn("https://data.example.org/\n", page(self.site, "urls.txt"), "IndexNow is not told about duplicates")
         self.assertEqual(len(page(self.site, "urls.txt").split()), sitemap.count("<loc>"))
         self.assertIn('"@type": "Dataset"', page(self.site, "data/index.html").replace('"@type":"Dataset"', '"@type": "Dataset"'))
+
+    def test_the_indexing_switch_can_also_be_set_by_hand(self):
+        out = self.build(SITE_URL="https://data.example.org", SITE_INDEXABLE="false")
+        self.assertFalse(out["indexable"], "held back at its own address")
+        self.assertIn('<meta name="robots" content="noindex, nofollow">', page(self.site, "open/index.html"))
+        self.assertFalse(os.path.exists(os.path.join(self.site, "sitemap.xml")))
+        out = self.build(SITE_INDEXABLE="true")
+        self.assertTrue(out["indexable"], "live at the github.io address")
+        self.assertNotIn("noindex", page(self.site, "open/index.html"))
+        self.assertIn('<meta name="robots" content="noindex, follow">', page(self.site, "index.html"), "still a duplicate of the original")
+
+    def test_the_guard_refuses_a_live_build_that_would_index_a_duplicate_or_hide_a_page(self):
+        os.environ["SITE_URL"] = "https://data.example.org"
+        try:
+            build.build(self.site, now=fixtures.when(2))
+            path = os.path.join(self.site, "index.html")
+            original = page(self.site, "index.html")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(original.replace('<meta name="robots" content="noindex, follow">\n', ""))
+            errors, _ = guard.check(self.site)
+            self.assertTrue(any("index.html: the original already serves this page" in e for e in errors), errors[:5])
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(original)
+            sitemap = os.path.join(self.site, "sitemap.xml")
+            text = page(self.site, "sitemap.xml")
+            with open(sitemap, "w", encoding="utf-8") as f:
+                f.write(text.replace("<url><loc>https://data.example.org/open/</loc>", "<url><loc>https://data.example.org/search/</loc>", 1))
+            errors, _ = guard.check(self.site)
+            self.assertTrue(any("open/index.html: an indexable page is missing from the sitemap" in e for e in errors), errors[:5])
+            self.assertTrue(any("search/index.html: a noindex page is listed in the sitemap" in e for e in errors), errors[:5])
+        finally:
+            os.environ.pop("SITE_URL", None)
+
+    def test_duplicate_pages_point_to_the_original_while_staged_too(self):
+        self.build()
+        self.assertIn('<p class="origin">America V2 has its own version of this page', page(self.site, "index.html"))
+        self.assertIn('<meta name="robots" content="noindex, nofollow">', page(self.site, "index.html"))
 
     def test_data_files_list_every_record_with_its_page_and_source(self):
         self.build()
