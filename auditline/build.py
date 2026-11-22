@@ -73,7 +73,11 @@ class Site:
     def page(self, path, title, description, body, *, crumbs=None, jsonld=None, nav="", listed=True, og=None, lastmod=None, extra_head=""):
         canonical = self.url + path
         full = title if self.name in title else f"{title} | {self.name}"
-        robots = "" if (self.indexable and listed) else '<meta name="robots" content="noindex, nofollow">\n'
+        mirror = self.indexable and listed and path in self.cfg.get("noindex_after_cutover", [])
+        if mirror:  # the original already serves this page: keep it out of search, let crawlers follow its links
+            robots = '<meta name="robots" content="noindex, follow">\n'
+        else:
+            robots = "" if (self.indexable and listed) else '<meta name="robots" content="noindex, nofollow">\n'
         ld = ""
         for block in jsonld or []:
             safe = json.dumps(block, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
@@ -155,7 +159,7 @@ publisher's claim on the date shown, not an independent finding. Not affiliated 
         if rel.endswith("/") or rel == "":
             rel += "index.html"
         self.write(rel, html)
-        if listed and self.indexable:
+        if listed and self.indexable and not mirror:
             self.urls.append((canonical, lastmod or self.asof[:10]))
 
     def slot(self):

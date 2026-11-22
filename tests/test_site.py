@@ -199,8 +199,13 @@ class Built(fixtures.TempData, unittest.TestCase):
         out = self.build(SITE_URL="https://auditline.example.org", SITE_INDEXABLE="true")
         self.assertTrue(out["indexable"])
         home = page(self.site, "index.html")
-        self.assertNotIn("noindex", home)
+        self.assertIn('<meta name="robots" content="noindex, follow">', home, "the home page mirrors the original")
         self.assertIn('<link rel="canonical" href="https://auditline.example.org/">', home)
+        for mirror in ("search/index.html", "method/index.html", "about/index.html"):
+            self.assertIn('<meta name="robots" content="noindex, follow">', page(self.site, mirror), mirror)
+        for new in ("open/index.html", "changes/index.html", "coverage/index.html", "data/index.html",
+                    f"rec/{self.records()[0]['id']}/index.html", "publisher/hhs-oig/index.html"):
+            self.assertNotIn("noindex", page(self.site, new), new)
         self.assertIn('href="/static/style.css"', home)
         self.assertNotIn("github.io", home)
         sitemap = page(self.site, "sitemap.xml")
@@ -208,6 +213,9 @@ class Built(fixtures.TempData, unittest.TestCase):
         for r in recs:
             self.assertIn(f"<loc>https://auditline.example.org/rec/{r['id']}/</loc>", sitemap)
         self.assertNotIn("404", sitemap)
+        for mirror in ("/", "/search/", "/method/", "/about/"):
+            self.assertNotIn(f"<loc>https://auditline.example.org{mirror}</loc>", sitemap)
+        self.assertIn("<loc>https://auditline.example.org/open/</loc>", sitemap)
         self.assertIn("Sitemap: https://auditline.example.org/sitemap.xml", page(self.site, "robots.txt"))
         self.assertEqual(len(page(self.site, "urls.txt").split()), sitemap.count("<loc>"))
         self.assertIn('"@type": "Dataset"', page(self.site, "data/index.html").replace('"@type":"Dataset"', '"@type": "Dataset"'))

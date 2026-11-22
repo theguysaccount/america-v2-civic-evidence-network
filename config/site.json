@@ -6,6 +6,8 @@
   "default_url": "https://theguysaccount.github.io/america-v2-civic-evidence-network",
   "indexable": false,
   "original_url": "https://www.americav2.org/spokes/audit-line",
+  "noindex_after_cutover": ["/", "/search/", "/method/", "/about/"],
+  "noindex_after_cutover_why": "These pages mirror what the original already serves (its AuditLine landing, search and evidence rules), so they stay out of search after cutover. Recommendation, office, publisher, open-list, change, coverage and data pages carry HHS OIG and DOT OIG records the original does not publish, so they are indexed.",
   "user_agent": "AuditLineStatic/1.0 (+https://github.com/theguysaccount/america-v2-civic-evidence-network)",
   "robots_token": "AuditLineStatic",
   "max_bytes": 15000000,

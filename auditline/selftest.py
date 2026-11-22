@@ -51,7 +51,14 @@ def main(argv=None):
         return 1
     want_index = indexable(cfg)
     has_noindex = b'<meta name="robots" content="noindex' in home
-    if want_index and has_noindex:
+    if want_index and "/" in cfg.get("noindex_after_cutover", []):
+        # The home page mirrors the original, so it stays noindex; an indexed page shows the cutover took.
+        if not has_noindex:
+            problems.append("the home page mirrors the original but is missing noindex")
+        code, probe = fetch(base + "/open/", ua)
+        if code == 200 and b'<meta name="robots" content="noindex' in probe:
+            problems.append("the site is configured as indexable but the live /open/ page is noindex")
+    elif want_index and has_noindex:
         problems.append("the site is configured as indexable but the live home page is noindex")
     if not want_index and not has_noindex:
         problems.append("the site is configured as staged but the live home page is missing noindex")
