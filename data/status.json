@@ -2,35 +2,35 @@
  "publishers": {
   "dot-oig": {
    "bytes": 1255721,
-   "checked_at": "2026-12-04T15:23:21Z",
+   "checked_at": "2026-12-08T18:38:06Z",
    "last_changed": "2026-12-04T15:23:21Z",
    "last_modified": "",
    "links": {
-    "checked_at": "2026-12-04T15:23:21Z",
+    "checked_at": "2026-12-08T18:38:06Z",
     "report_link": "ok",
     "tracker": "ok"
    },
-   "note": "3,452 recommendations read; 7 changes recorded",
+   "note": "3,452 recommendations read; 0 changes recorded",
    "outcome": "ok",
    "refused_since": "",
-   "retrieved_at": "2026-12-04T15:23:21Z",
+   "retrieved_at": "2026-12-08T18:38:06Z",
    "rows": 3452,
    "sha256": "78d7e6a24c379f0b92475e963de7784c891e14fb1575fe7dd1057f7248f1c837"
   },
   "hhs-oig": {
    "bytes": 2844872,
-   "checked_at": "2026-12-04T15:23:21Z",
+   "checked_at": "2026-12-08T18:38:06Z",
    "last_changed": "2026-11-17T16:07:20Z",
    "last_modified": "",
    "links": {
-    "checked_at": "2026-12-02T02:47:05Z",
+    "checked_at": "2026-12-08T18:38:06Z",
     "report_link": "ok",
     "tracker": "ok"
    },
-   "note": "[Errno -3] Temporary failure in name resolution",
-   "outcome": "unreachable",
-   "refused_since": "2026-12-04T15:23:21Z",
-   "retrieved_at": "2026-12-02T02:47:05Z",
+   "note": "4,677 recommendations read; 0 changes recorded",
+   "outcome": "ok",
+   "refused_since": "",
+   "retrieved_at": "2026-12-08T18:38:06Z",
    "rows": 4677,
    "sha256": "664fdfb3658ecb726314ad7f444773419009ef6e500cb88c79e8f5805ef54d3e"
   }
@@ -41,6 +41,6 @@
    "Oversight.gov": "refuses automated requests (HTTP 406)",
    "State OIG": "refuses automated requests (HTTP 403)"
   },
-  "checked_at": "2026-12-04T15:23:21Z"
+  "checked_at": "2026-12-08T18:38:06Z"
  }
 }
