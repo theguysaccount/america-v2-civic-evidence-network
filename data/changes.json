@@ -47,6 +47,25 @@
      "status": 1
     }
    }
+  },
+  {
+   "at": "2026-12-16T02:24:42Z",
+   "publishers": {
+    "dot-oig": {
+     "closed": 10,
+     "status": 10,
+     "text": 4
+    },
+    "hhs-oig": {
+     "added": 27,
+     "closed": 30,
+     "last_update": 72,
+     "next_update": 73,
+     "response": 53,
+     "status": 30,
+     "text": 295
+    }
+   }
   }
  ]
 }
