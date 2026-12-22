@@ -1,36 +1,36 @@
 {
  "publishers": {
   "dot-oig": {
-   "bytes": 1255793,
-   "checked_at": "2026-12-18T13:25:37Z",
-   "last_changed": "2026-12-16T02:24:42Z",
+   "bytes": 1255805,
+   "checked_at": "2026-12-22T14:11:34Z",
+   "last_changed": "2026-12-22T14:11:34Z",
    "last_modified": "",
    "links": {
-    "checked_at": "2026-12-18T13:25:37Z",
+    "checked_at": "2026-12-22T14:11:34Z",
     "report_link": "ok",
     "tracker": "ok"
    },
-   "note": "3,452 recommendations read; 0 changes recorded",
+   "note": "3,452 recommendations read; 7 changes recorded",
    "outcome": "ok",
    "refused_since": "",
-   "retrieved_at": "2026-12-18T13:25:37Z",
+   "retrieved_at": "2026-12-22T14:11:34Z",
    "rows": 3452,
-   "sha256": "f58105d6e4e2b657efdccd2a6fd60c038fac15b7042f91b38c3ae6db282bef7c"
+   "sha256": "e0134db0e1dcd6db58bbbf753107b2b5ea6dfd64bbb720089820f05e5ea1a5d8"
   },
   "hhs-oig": {
    "bytes": 2861271,
-   "checked_at": "2026-12-18T13:25:37Z",
+   "checked_at": "2026-12-22T14:11:34Z",
    "last_changed": "2026-12-16T02:24:42Z",
    "last_modified": "",
    "links": {
-    "checked_at": "2026-12-18T13:25:37Z",
+    "checked_at": "2026-12-22T14:11:34Z",
     "report_link": "ok",
     "tracker": "ok"
    },
    "note": "4,704 recommendations read; 0 changes recorded",
    "outcome": "ok",
    "refused_since": "",
-   "retrieved_at": "2026-12-18T13:25:37Z",
+   "retrieved_at": "2026-12-22T14:11:34Z",
    "rows": 4704,
    "sha256": "8135a45c4a299e6e17c69b4fbb1935c93007d144f494b8d07c68c64a98ef2886"
   }
@@ -41,6 +41,6 @@
    "Oversight.gov": "refuses automated requests (HTTP 406)",
    "State OIG": "refuses automated requests (HTTP 403)"
   },
-  "checked_at": "2026-12-18T13:25:37Z"
+  "checked_at": "2026-12-22T14:11:34Z"
  }
 }

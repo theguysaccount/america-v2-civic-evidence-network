@@ -66,6 +66,17 @@
      "text": 295
     }
    }
+  },
+  {
+   "at": "2026-12-22T14:11:34Z",
+   "publishers": {
+    "dot-oig": {
+     "closed": 3,
+     "status": 3,
+     "text": 1
+    },
+    "hhs-oig": {}
+   }
   }
  ]
 }
